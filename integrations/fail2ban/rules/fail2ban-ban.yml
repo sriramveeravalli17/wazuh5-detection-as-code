@@ -1,0 +1,39 @@
+# Fail2ban banned an address - {{source.ip}} in {{rule.name}}
+id: 2b4fe67c-ab2f-5d24-b537-0ed2f22cf926
+enabled: true
+status: experimental
+level: low
+logsource:
+  product: fail2ban
+metadata:
+  title: "Fail2ban banned an address - {{source.ip}} in {{rule.name}}"
+  description: Detects fail2ban banning a source address in any jail. Gives the SOC a record of what the
+    host blocked on its own, and a pivot to the attempts that led to the ban.
+  documentation: Depends on decoder/fail2ban/0 from this repo.
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://github.com/fail2ban/fail2ban
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0006
+    name:
+    - Credential Access
+  technique:
+    id:
+    - T1110
+    name:
+    - Brute Force
+tags:
+- attack.credential-access
+- attack.t1110
+falsepositives:
+- Users locked out after repeated mistyped passwords
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: fail2ban
+    event.action: ban
