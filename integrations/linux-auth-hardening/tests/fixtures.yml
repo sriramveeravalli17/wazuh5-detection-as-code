@@ -1,0 +1,120 @@
+# Log test fixtures.
+# Each case: the location to set in Log test, the raw line, the fields the standard
+# decoders produced for it (captured from the Log test page on Wazuh 5.0), and the
+# rule from this integration that should match.
+# Addresses use the documentation range 203.0.113.0/24.
+
+- name: ssh root login accepted
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 sshd[2211]: Accepted publickey for root from 203.0.113.10 port 51122 ssh2: RSA SHA256:abc"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    process.name: sshd
+    event.action: logged-in
+    event.outcome: success
+    user.name: root
+    source.ip: 203.0.113.10
+  expect_rule: ssh-root-login-accepted
+
+- name: ssh password for a non-existent user
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 sshd[2211]: Failed password for invalid user admin from 203.0.113.10 port 51122 ssh2"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    process.name: sshd
+    event.action: authentication-failure
+    event.outcome: failure
+    event.reason: Failed password
+    user.name: admin
+    message: Failed password for invalid user admin from 203.0.113.10 port 51122 ssh2
+    source.ip: 203.0.113.10
+  expect_rule: ssh-invalid-user
+
+- name: ssh MaxAuthTries exceeded
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 sshd[2211]: error: maximum authentication attempts exceeded for root from 203.0.113.10 port 51122 ssh2 [preauth]"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    process.name: sshd
+    event.action: authentication-failure
+    event.outcome: failure
+    user.name: root
+    source.ip: 203.0.113.10
+    message: "error: maximum authentication attempts exceeded for root from 203.0.113.10 port 51122 ssh2 [preauth]"
+  expect_rule: ssh-max-auth-attempts
+
+- name: auditd failed root login
+  location: /var/log/audit/audit.log
+  event: "type=USER_LOGIN msg=audit(1733740000.123:456): pid=2211 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='op=login acct=\"root\" exe=\"/usr/sbin/sshd\" hostname=? addr=203.0.113.10 terminal=sshd res=failed'"
+  expect_fields:
+    wazuh.integration.name: auditd
+    event.code: USER_LOGIN
+    event.action: authentication-failure
+    event.outcome: failure
+    user.name: root
+    source.ip: 203.0.113.10
+    process.executable: /usr/sbin/sshd
+  expect_rule: auditd-root-login-failed
+
+- name: sudo root shell
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 sudo:   deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    event.action: sudo
+    event.outcome: success
+    user.name: deploy
+    user.effective.name: root
+    process.command_line: /bin/bash
+  expect_rule: sudo-root-shell
+
+- name: local user created with bash
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 useradd[3001]: new user: name=backdoor, UID=1001, GID=1001, home=/home/backdoor, shell=/bin/bash, from=/dev/pts/0"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    event.action: user-created
+    process.name: useradd
+    user.target.name: backdoor
+    message: "new user: name=backdoor, UID=1001, GID=1001, home=/home/backdoor, shell=/bin/bash, from=/dev/pts/0"
+  expect_rule: local-user-created-with-shell
+
+- name: user added to sudo group
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 usermod[3002]: add 'backdoor' to group 'sudo'"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    event.action: user-added-to-group
+    user.target.name: backdoor
+    group.name: sudo
+  expect_rule: user-added-to-privileged-group
+
+- name: root password changed
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 passwd[3005]: pam_unix(passwd:chauthtok): password changed for root"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    event.action: password-changed
+    user.target.name: root
+  expect_rule: root-password-changed
+
+- name: usb mass storage
+  location: /var/log/syslog
+  event: "Dec  9 10:24:35 web01 kernel: [ 1234.5678] usb-storage 1-1:1.0: USB Mass Storage device detected"
+  expect_fields:
+    wazuh.integration.name: linux
+    process.name: kernel
+    message: "usb-storage 1-1:1.0: USB Mass Storage device detected"
+  expect_rule: usb-mass-storage-connected
+
+# Negative cases: must NOT match any rule in this integration.
+- name: normal user password login
+  location: /var/log/auth.log
+  event: "Dec  9 10:24:35 web01 sshd[2211]: Accepted password for deploy from 203.0.113.10 port 51122 ssh2"
+  expect_fields:
+    wazuh.integration.name: system-auth
+    process.name: sshd
+    event.action: logged-in
+    event.outcome: success
+    user.name: deploy
+  expect_rule: null
