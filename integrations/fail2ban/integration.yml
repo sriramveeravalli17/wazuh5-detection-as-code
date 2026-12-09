@@ -1,0 +1,16 @@
+# Custom integration: fail2ban has no stock decoder in Wazuh 5.x, so this one ships both.
+title: fail2ban
+category: Security
+enabled: true
+metadata:
+  title: fail2ban
+  description: Decoder and rules for fail2ban action/filter logs (/var/log/fail2ban.log).
+  author: Sriram Veeravalli
+  date: "2026-12-09"
+  references:
+    - https://github.com/fail2ban/fail2ban
+decoders:
+  - decoders/fail2ban.yml
+kvdbs: []
+rules:
+  - rules/fail2ban-ban.yml
