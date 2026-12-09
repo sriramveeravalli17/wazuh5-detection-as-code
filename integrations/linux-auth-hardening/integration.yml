@@ -1,0 +1,29 @@
+# Custom integration: groups the hardening rules for Linux authentication events.
+# Normalization comes from the standard decoders (decoder/system-auth/0, decoder/auditd/0,
+# decoder/syslog/0), so this integration ships rules only. Each rule pins
+# wazuh.integration.name, so it keeps working whatever detector it is attached to.
+title: linux-auth-hardening
+category: Security
+enabled: true
+metadata:
+  title: linux-auth-hardening
+  description: >-
+    Extra detections on top of the stock system-auth content: direct root SSH logins,
+    root shells through sudo, local account persistence, privileged group changes,
+    auditd-backed failed root logins and USB mass storage on servers.
+  author: Sriram Veeravalli
+  date: "2026-12-09"
+  references:
+    - https://documentation.wazuh.com/
+decoders: []
+kvdbs: []
+rules:
+  - rules/ssh-root-login-accepted.yml
+  - rules/ssh-invalid-user.yml
+  - rules/ssh-max-auth-attempts.yml
+  - rules/auditd-root-login-failed.yml
+  - rules/sudo-root-shell.yml
+  - rules/local-user-created-with-shell.yml
+  - rules/user-added-to-privileged-group.yml
+  - rules/root-password-changed.yml
+  - rules/usb-mass-storage-connected.yml
