@@ -1,0 +1,30 @@
+<!--
+  Agent-side log collection for the content in this repo.
+  Merge into the <ossec_config> of the agent configuration (Linux agent).
+  scripts/setup-agent-sources.sh does this automatically and idempotently.
+-->
+<ossec_config>
+  <!-- sshd, sudo, useradd/usermod, passwd  -> decoder/system-auth/0 -->
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/auth.log</location>     <!-- RHEL/Rocky: /var/log/secure -->
+  </localfile>
+
+  <!-- auditd USER_LOGIN and friends        -> decoder/auditd/0 -->
+  <localfile>
+    <log_format>audit</log_format>
+    <location>/var/log/audit/audit.log</location>
+  </localfile>
+
+  <!-- kernel messages (USB mass storage)   -> decoder/syslog/0 (linux integration) -->
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/syslog</location>       <!-- RHEL/Rocky: /var/log/messages -->
+  </localfile>
+
+  <!-- fail2ban actions and filter matches  -> decoder/fail2ban/0 (this repo) -->
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/fail2ban.log</location>
+  </localfile>
+</ossec_config>
