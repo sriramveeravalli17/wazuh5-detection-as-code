@@ -1,0 +1,31 @@
+# Log test fixtures for decoder/fail2ban/0 (expected output, to confirm in Log test
+# after the integration is promoted to the Test space).
+- name: ban
+  location: /var/log/fail2ban.log
+  event: "2026-12-09 10:24:35,123 fail2ban.actions        [812]: NOTICE  [sshd] Ban 203.0.113.10"
+  expect_fields:
+    wazuh.integration.name: fail2ban
+    event.action: ban
+    rule.name: sshd
+    source.ip: 203.0.113.10
+    process.pid: 812
+    log.level: NOTICE
+  expect_rule: fail2ban-ban
+
+- name: unban
+  location: /var/log/fail2ban.log
+  event: "2026-12-09 10:34:35,456 fail2ban.actions        [812]: NOTICE  [sshd] Unban 203.0.113.10"
+  expect_fields:
+    event.action: unban
+    rule.name: sshd
+    source.ip: 203.0.113.10
+  expect_rule: null
+
+- name: filter match
+  location: /var/log/fail2ban.log
+  event: "2026-12-09 10:24:30,001 fail2ban.filter         [812]: INFO    [sshd] Found 203.0.113.10 - 2026-12-09 10:24:29"
+  expect_fields:
+    event.action: match-found
+    rule.name: sshd
+    source.ip: 203.0.113.10
+  expect_rule: null
