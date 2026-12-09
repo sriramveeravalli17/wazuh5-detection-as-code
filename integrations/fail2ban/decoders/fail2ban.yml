@@ -1,0 +1,55 @@
+# Fail2ban log decoder (Wazuh 5.x engine)
+#
+# Input (/var/log/fail2ban.log, read by the agent as a plain log file):
+#   2026-12-09 10:24:35,123 fail2ban.actions        [812]: NOTICE  [sshd] Ban 203.0.113.10
+#   2026-12-09 10:34:35,456 fail2ban.actions        [812]: NOTICE  [sshd] Unban 203.0.113.10
+#   2026-12-09 10:24:30,001 fail2ban.filter         [812]: INFO    [sshd] Found 203.0.113.10 - 2026-12-09 10:24:29
+#
+# fail2ban pads the component and level columns with a variable number of spaces,
+# so the fields are pulled with regex_extract instead of a fixed parse pattern.
+# Character classes ([[], []]) are used instead of backslash escapes on purpose:
+# see docs/engine-notes.md.
+name: decoder/fail2ban/0
+enabled: true
+metadata:
+  title: Fail2ban log decoder
+  description: >-
+    Decodes fail2ban action and filter lines (Ban, Unban, Restore Ban, Found) into
+    ECS/WCS fields: source.ip, rule.name (the jail), event.action, log.level, process.pid.
+  author: Sriram Veeravalli
+  date: "2026-12-09"
+  references:
+    - https://github.com/fail2ban/fail2ban
+parents:
+  - decoder/core-wazuh-message/0
+check: 'contains($event.original, " fail2ban.")'
+normalize:
+  - map:
+      - event.kind: event
+      - event.dataset: fail2ban
+      - event.module: fail2ban
+      - process.name: fail2ban-server
+      - _tmp.pid: "regex_extract($event.original, ' fail2ban[.][a-z]+ +[[]([0-9]+)[]]:')"
+      - process.pid: "parse_long($_tmp.pid)"
+      - log.level: "regex_extract($event.original, '[]]: +([A-Z]+) +[[]')"
+      - rule.name: "regex_extract($event.original, ' [[]([^]]+)[]] (Ban|Unban|Restore Ban|Found) ')"
+      - _tmp.verb: "regex_extract($event.original, ' [[][^]]+[]] (Ban|Unban|Restore Ban|Found) ')"
+      - source.ip: "regex_extract($event.original, ' (?:Ban|Unban|Found) ([0-9a-fA-F:.]+)')"
+      - related.ip: "array_append($source.ip)"
+  - check: '$_tmp.verb == Ban OR $_tmp.verb == "Restore Ban"'
+    map:
+      - event.action: ban
+      - event.category: "array_append(network, intrusion_detection)"
+      - event.type: "array_append(denied)"
+      - event.outcome: success
+  - check: "$_tmp.verb == Unban"
+    map:
+      - event.action: unban
+      - event.category: "array_append(network)"
+      - event.type: "array_append(allowed)"
+  - check: "$_tmp.verb == Found"
+    map:
+      - event.action: match-found
+      - event.category: "array_append(authentication)"
+      - event.type: "array_append(info)"
+      - event.outcome: failure
