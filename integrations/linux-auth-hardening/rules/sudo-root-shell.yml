@@ -1,0 +1,57 @@
+# Interactive root shell started through sudo - {{user.name}}
+id: 0a448240-21f9-591c-a9dd-e385d3580571
+enabled: true
+status: experimental
+level: medium
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "Interactive root shell started through sudo - {{user.name}}"
+  description: Detects sudo used to start an interactive shell as root (sudo bash, sudo -i, sudo su).
+    A root shell hides the following commands from the sudo log.
+  documentation: The command line is taken from the sudo COMMAND= field. sudo -i is logged as the user's
+    shell path, which the endswith list covers for common shells.
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1548/003/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0004
+    name:
+    - Privilege Escalation
+  technique:
+    id:
+    - T1548
+    name:
+    - Abuse Elevation Control Mechanism
+  subtechnique:
+    id:
+    - T1548.003
+    name:
+    - Sudo and Sudo Caching
+tags:
+- attack.privilege-escalation
+- attack.t1548
+- attack.t1548.003
+falsepositives:
+- Administrators who routinely work in a root shell
+detection:
+  condition: selection and shell
+  selection:
+    wazuh.integration.name: system-auth
+    event.action: sudo
+    event.outcome: success
+    user.effective.name: root
+  shell:
+    process.command_line|endswith:
+    - /bash
+    - /sh
+    - /zsh
+    - /dash
+    - /su
+    - ' -i'
+    - /bin/su -

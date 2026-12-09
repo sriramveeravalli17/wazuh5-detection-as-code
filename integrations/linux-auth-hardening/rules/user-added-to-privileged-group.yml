@@ -1,0 +1,49 @@
+# User added to a privileged group - {{user.target.name}} to {{group.name}}
+id: 8dcc053f-fb31-5fd8-b8de-bd6f468d0d4b
+enabled: true
+status: experimental
+level: high
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "User added to a privileged group - {{user.target.name}} to {{group.name}}"
+  description: 'Detects a user being added to a group that grants root-equivalent access: sudo, wheel,
+    adm, docker, lxd or root.'
+  documentation: Membership of docker and lxd is root-equivalent on the host, so both are included.
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1098/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0003
+    - TA0004
+    name:
+    - Persistence
+    - Privilege Escalation
+  technique:
+    id:
+    - T1098
+    name:
+    - Account Manipulation
+tags:
+- attack.persistence
+- attack.privilege-escalation
+- attack.t1098
+falsepositives:
+- Planned role change for an administrator
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: system-auth
+    event.action: user-added-to-group
+    group.name:
+    - sudo
+    - wheel
+    - adm
+    - docker
+    - lxd
+    - root

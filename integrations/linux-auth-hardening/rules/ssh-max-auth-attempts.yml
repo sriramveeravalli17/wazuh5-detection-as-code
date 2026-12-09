@@ -1,0 +1,47 @@
+# SSH maximum authentication attempts exceeded - {{source.ip}}
+id: d65941a9-316f-5c7f-b4aa-fb8abdf7ae11
+enabled: true
+status: experimental
+level: medium
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "SSH maximum authentication attempts exceeded - {{source.ip}}"
+  description: Detects sshd closing a connection because the client exceeded MaxAuthTries. One event already
+    represents several failed guesses inside a single connection.
+  documentation: Requires sshd LogLevel INFO or higher (default).
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1110/001/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0006
+    name:
+    - Credential Access
+  technique:
+    id:
+    - T1110
+    name:
+    - Brute Force
+  subtechnique:
+    id:
+    - T1110.001
+    name:
+    - Password Guessing
+tags:
+- attack.credential-access
+- attack.t1110
+- attack.t1110.001
+falsepositives:
+- SSH clients offering many keys from an agent before the right one
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: system-auth
+    process.name|startswith: sshd
+    event.outcome: failure
+    message|contains: maximum authentication attempts exceeded

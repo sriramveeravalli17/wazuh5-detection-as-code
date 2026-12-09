@@ -1,0 +1,50 @@
+# SSH authentication attempt for a non-existent user - {{user.name}}
+id: 82ce2db2-68d1-5300-8fc4-e7dde40cdf6d
+enabled: true
+status: experimental
+level: low
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "SSH authentication attempt for a non-existent user - {{user.name}}"
+  description: Detects SSH password attempts for accounts that do not exist on the host, a typical sign
+    of username enumeration or dictionary attacks from the internet.
+  documentation: 'Single-event rule: one finding per attempt. Volume-based brute force alerting is done
+    on the findings index (see docs/content-lifecycle.md), not in the rule.'
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1110/001/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0006
+    - TA0007
+    name:
+    - Credential Access
+    - Discovery
+  technique:
+    id:
+    - T1110
+    name:
+    - Brute Force
+  subtechnique:
+    id:
+    - T1110.001
+    name:
+    - Password Guessing
+tags:
+- attack.credential-access
+- attack.t1110
+- attack.t1110.001
+falsepositives:
+- Users mistyping their login name
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: system-auth
+    process.name|startswith: sshd
+    event.action: authentication-failure
+    message|contains: invalid user

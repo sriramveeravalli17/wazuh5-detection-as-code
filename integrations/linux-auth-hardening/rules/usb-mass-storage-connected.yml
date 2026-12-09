@@ -1,0 +1,53 @@
+# USB mass storage device connected - {{host.hostname}}
+id: 6af53732-6655-5075-a5b3-b4fe8416f407
+enabled: true
+status: experimental
+level: low
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "USB mass storage device connected - {{host.hostname}}"
+  description: Detects the kernel registering a USB mass storage device. Used to track removable media
+    on servers, where it should never appear.
+  documentation: Needs kernel messages in /var/log/syslog or /var/log/messages collected by the agent.
+    Scope the detector to server groups to avoid workstation noise.
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1052/001/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0010
+    - TA0001
+    name:
+    - Exfiltration
+    - Initial Access
+  technique:
+    id:
+    - T1052
+    - T1091
+    name:
+    - Exfiltration Over Physical Medium
+    - Replication Through Removable Media
+  subtechnique:
+    id:
+    - T1052.001
+    name:
+    - Exfiltration over USB
+tags:
+- attack.exfiltration
+- attack.initial-access
+- attack.t1052
+- attack.t1052.001
+- attack.t1091
+falsepositives:
+- Workstations where USB drives are allowed
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: linux
+    process.name: kernel
+    message|contains: USB Mass Storage device detected

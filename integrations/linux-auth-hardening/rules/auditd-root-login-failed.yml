@@ -1,0 +1,41 @@
+# Failed login for root recorded by auditd - {{source.ip}}
+id: 386ccc05-59a8-5099-89d9-e56a33117888
+enabled: true
+status: experimental
+level: medium
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "Failed login for root recorded by auditd - {{source.ip}}"
+  description: Detects an audit USER_LOGIN record with a failed result for root. auditd records the attempt
+    even when sshd logging is reduced, so this rule backs up the syslog-based SSH rules.
+  documentation: Needs auditd running and /var/log/audit/audit.log collected by the agent (see config/).
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1110/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0006
+    name:
+    - Credential Access
+  technique:
+    id:
+    - T1110
+    name:
+    - Brute Force
+tags:
+- attack.credential-access
+- attack.t1110
+falsepositives:
+- Administrators mistyping the root password on the console
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: auditd
+    event.code: USER_LOGIN
+    event.outcome: failure
+    user.name: root

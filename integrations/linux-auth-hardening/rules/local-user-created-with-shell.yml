@@ -1,0 +1,54 @@
+# Local user created with a login shell - {{user.target.name}}
+id: cc649ed0-fd0c-590b-a6eb-138a4ac9e58d
+enabled: true
+status: experimental
+level: medium
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "Local user created with a login shell - {{user.target.name}}"
+  description: Detects useradd creating an account that has an interactive shell. Attackers add local
+    accounts for persistence; service accounts normally get /usr/sbin/nologin.
+  documentation: Accounts created by editing /etc/passwd directly do not pass through useradd; the FIM
+    module covers that path.
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1136/001/
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0003
+    name:
+    - Persistence
+  technique:
+    id:
+    - T1136
+    name:
+    - Create Account
+  subtechnique:
+    id:
+    - T1136.001
+    name:
+    - Local Account
+tags:
+- attack.persistence
+- attack.t1136
+- attack.t1136.001
+falsepositives:
+- Planned onboarding of a new administrator
+detection:
+  condition: selection and shell
+  selection:
+    wazuh.integration.name: system-auth
+    event.action: user-created
+    process.name: useradd
+  shell:
+    message|contains:
+    - shell=/bin/bash
+    - shell=/bin/sh
+    - shell=/bin/zsh
+    - shell=/usr/bin/bash
+    - shell=/usr/bin/zsh

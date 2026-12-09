@@ -1,0 +1,60 @@
+# SSH login as root accepted - {{source.ip}}
+id: 463a96c0-21e7-5c9d-81d8-e8dac5bf394f
+enabled: true
+status: experimental
+level: high
+logsource:
+  product: linux-auth-hardening
+metadata:
+  title: "SSH login as root accepted - {{source.ip}}"
+  description: Detects a successful SSH login directly as root (password or key). Direct root logins bypass
+    per-user accountability and should be disabled with PermitRootLogin no.
+  documentation: 'Blind spots: needs sshd logging to auth.log/secure through the agent. Logins via a normal
+    user followed by su/sudo are covered by the privilege rules instead.'
+  author: Sriram Veeravalli
+  date: '2026-12-09'
+  modified: '2026-12-09'
+  references:
+  - https://attack.mitre.org/techniques/T1078/003/
+  - https://man.openbsd.org/sshd_config#PermitRootLogin
+  supports: []
+mitre:
+  tactic:
+    id:
+    - TA0001
+    - TA0004
+    name:
+    - Initial Access
+    - Privilege Escalation
+  technique:
+    id:
+    - T1078
+    name:
+    - Valid Accounts
+  subtechnique:
+    id:
+    - T1078.003
+    name:
+    - Local Accounts
+tags:
+- attack.initial-access
+- attack.privilege-escalation
+- attack.t1078
+- attack.t1078.003
+falsepositives:
+- Break-glass access on hosts where root login over SSH is intentionally allowed
+detection:
+  condition: selection
+  selection:
+    wazuh.integration.name: system-auth
+    process.name|startswith: sshd
+    event.action: logged-in
+    event.outcome: success
+    user.name: root
+compliance:
+  pci_dss:
+  - 8.2.1
+  - 10.2.1.2
+  nist_800_53:
+  - AC-6
+  - AU-6
